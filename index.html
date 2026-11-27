@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ur">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1714">
+<meta name="description" content="Auto Caption: apni audio ya video par captions, kinetic typography aur 9:16 export, sab browser mein.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Auto Caption</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Auto Caption</h1>
+  <button id="btnClear" class="ghost small" type="button">Saved data saaf karein</button>
+</header>
+
+<main>
+  <section class="card" id="stepFile">
+    <h2>1. Audio ya video chunein</h2>
+    <label class="filepick">
+      <input id="file" type="file" accept="audio/*,video/*,.mp3,.wav,.mp4,.webm,.m4a">
+      <span id="fileName">MP4, WebM, MP3 ya WAV</span>
+    </label>
+    <p id="fileInfo" class="muted"></p>
+    <p id="bigWarn" class="warn" hidden>Ye file 200 MB se badi hai. Phone par export dheema ho sakta hai aur memory kam pad sakti hai.</p>
+    <label class="bgrow" id="bgRow">Background rang <input id="bgColor" type="color" value="#fce9ee"></label>
+  </section>
+
+  <section class="card">
+    <h2>2. Script (optional)</h2>
+<p class="muted">Jo bolna hai wahi likhein. Har line ek caption ban sakti hai. Urdu, Roman Urdu ya Arabic sab chalega. Script nahi likhi to awaaz se likha hua text ban jayega.</p>
+    <textarea id="script" rows="7" placeholder="Yahan script likhein..."></textarea>
+    <div class="row">
+      <label class="chk"><input id="dual" type="checkbox"> Urdu + Roman (dual): har line mein "Urdu | Roman" likhein</label>
+    </div>
+    <div class="row two">
+      <label>Zubaan
+        <select id="lang">
+          <option value="urdu">Urdu</option>
+          <option value="hindi">Hindi / Hinglish</option>
+          <option value="arabic">Arabic</option>
+          <option value="english">English</option>
+        </select>
+      </label>
+      <label>Model
+        <select id="model">
+          <option value="base">Tez (base, about 80 MB)</option>
+          <option value="small">Behtar (small, about 250 MB)</option>
+        </select>
+      </label>
+    </div>
+    <button id="btnAlign" class="primary wide" type="button" disabled>Timing banayein</button>
+    <div id="progressBox" hidden>
+      <div class="bar"><div id="progressFill"></div></div>
+      <div class="row between"><span id="progressText" class="muted"></span><button id="btnCancel" class="ghost small" type="button">Ruk jaayein</button></div>
+    </div>
+    <p id="status" class="muted" role="status" aria-live="polite"></p>
+    <ul id="warnings" class="warn-list"></ul>
+  </section>
+
+  <section class="card" id="previewCard" hidden>
+    <h2>3. Preview</h2>
+    <div class="stage"><canvas id="canvas" width="720" height="1280"></canvas></div>
+    <div class="row between">
+      <button id="btnPlay" class="primary small" type="button">Chalayein</button>
+      <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek">
+      <span id="clock" class="muted">0:00</span>
+    </div>
+  </section>
+</main>
+
+<nav class="dock" id="dock" hidden>
+  <button id="openLines" type="button">Lines</button>
+  <button id="openStyle" type="button">Style</button>
+  <button id="openExport" type="button">Export</button>
+</nav>
+
+<div class="sheet" id="sheetStyle" hidden>
+  <div class="sheet-body">
+    <div class="sheet-head"><h2>Style</h2><button class="ghost small close" type="button" data-close>Band</button></div>
+    <h3>Standard styles</h3>
+    <div class="grid" id="styleGrid"></div>
+    <label class="chk"><input id="lafz" type="checkbox"> Word highlight (bolte waqt lafz gold)</label>
+    <label class="chk"><input id="greenBorder" type="checkbox" checked> Green box par gold border</label>
+    <label>Frame size
+      <select id="sizeSel">
+        <option value="916">9:16 (Reels, Shorts, TikTok) 720 x 1280</option>
+        <option value="45">4:5 (Feed) 720 x 900</option>
+        <option value="11">1:1 (Square) 720 x 720</option>
+        <option value="169">16:9 (Landscape) 1280 x 720</option>
+      </select>
+    </label>
+    <label>Text size <input id="sizeK" type="range" min="0.6" max="1.6" step="0.05" value="1"></label>
+    <label>Position (oopar se neeche) <input id="posY" type="range" min="0.5" max="0.95" step="0.01" value="0.8"></label>
+    <h3>Kinetic typography</h3>
+    <label>Kinetic option
+      <select id="kinSel"></select>
+    </label>
+    <label class="chk"><input id="reel" type="checkbox"> Reel style: lafz ek ek karke aayein</label>
+    <div id="comboBox" hidden>
+      <p class="muted">Apna combo banayein:</p>
+      <label>Style <select id="myStyle"></select></label>
+      <label>Font <select id="myFont"></select></label>
+      <label>Animation <select id="myAnim"></select></label>
+      <label>Speed <input id="mySpeed" type="range" min="0.25" max="3" step="0.25" value="1"></label>
+      <label>Text rang <input id="myColor" type="color" value="#f5c542"></label>
+      <label>Highlight rang <input id="myHl" type="color" value="#ffe066"></label>
+      <button id="saveCombo" class="primary small" type="button">Ye combo save karein</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="sheetLines" hidden>
+  <div class="sheet-body">
+    <div class="sheet-head"><h2>Lines</h2><button class="ghost small close" type="button" data-close>Band</button></div>
+    <p class="muted">Line par tap karke badlein. Ek caption ek hi line mein rahegi.</p>
+    <div id="lines"></div>
+  </div>
+</div>
+
+<div class="sheet" id="sheetExport" hidden>
+  <div class="sheet-body">
+    <div class="sheet-head"><h2>Export</h2><button class="ghost small close" type="button" data-close>Band</button></div>
+    <p class="muted">Video frame size ke hisaab se banti hai (default 720 x 1280), asal waqt mein (audio ki lambai jitna waqt lagta hai). Export ke dauran screen band na karein.</p>
+    <fieldset>
+      <legend>Format</legend>
+      <label class="chk"><input type="radio" name="fmt" value="mp4" checked> MP4 (iPhone aur naye Android)</label>
+      <label class="chk"><input type="radio" name="fmt" value="webm"> WebM (agar MP4 na chale)</label>
+      <label class="chk"><input type="radio" name="fmt" value="alpha"> Sirf captions, transparent background (WebM, bina awaaz)</label>
+    </fieldset>
+    <button id="btnExport" class="primary wide" type="button">Video banayein</button>
+    <div id="exportBox" hidden>
+      <div class="bar"><div id="exportFill"></div></div>
+      <div class="row between"><span id="exportText" class="muted"></span><button id="btnExportCancel" class="ghost small" type="button">Ruk jaayein</button></div>
+    </div>
+    <div id="exportLinks" class="links"></div>
+    <button id="btnSrt" class="ghost wide" type="button">SRT file download</button>
+  </div>
+</div>
+
+<div id="toast" role="alert" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
